@@ -10,7 +10,7 @@ export const downloadPayrollPdf = async (
   if (month) params.append('month', String(month));
 
   const res = await fetch(
-    `http://localhost:3000/api/template/employees/${employeeId}/payroll/pdf?${params.toString()}`,
+    `http://localhost:3000/api/pdf/employees/${employeeId}/payroll/pdf?${params.toString()}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -46,7 +46,7 @@ export const sendPayrollByEmail = async (
   if (month) params.append('month', String(month));
 
   const res = await fetch(
-    `http://localhost:3000/api/template/employees/${employeeId}/payroll/email?${params.toString()}`,
+    `http://localhost:3000/api/pdf/employees/${employeeId}/payroll/email?${params.toString()}`,
     {
       method: 'POST',
       headers: {
@@ -56,7 +56,7 @@ export const sendPayrollByEmail = async (
   );
 
   if (!res.ok) {
-    throw new Error('Erreur lors de l’envoi du mail');
+    throw new Error("Erreur lors de l'envoi du mail");
   }
 
   return await res.json();

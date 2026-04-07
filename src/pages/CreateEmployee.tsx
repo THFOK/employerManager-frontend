@@ -66,13 +66,13 @@ export const CreateEmployee = ({ token }: Props) => {
   return (
     <div className="max-w-md bg-white p-6 rounded-xl shadow">
       <h2 className="text-xl font-semibold mb-4 text-gray-800">
-        Créer un employé
+        Create an employee
       </h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Nom */}
         <div>
-          <label className="block text-sm text-gray-600 mb-1">Nom</label>
+          <label className="block text-sm text-gray-600 mb-1">Name</label>
           <input
             name="nom"
             value={form.nom}
@@ -83,7 +83,7 @@ export const CreateEmployee = ({ token }: Props) => {
 
         {/* Prénom */}
         <div>
-          <label className="block text-sm text-gray-600 mb-1">Prénom</label>
+          <label className="block text-sm text-gray-600 mb-1">First name</label>
           <input
             name="prenom"
             value={form.prenom}
@@ -106,7 +106,7 @@ export const CreateEmployee = ({ token }: Props) => {
 
         {/* Poste */}
         <div>
-          <label className="block text-sm text-gray-600 mb-1">Poste</label>
+          <label className="block text-sm text-gray-600 mb-1">Job</label>
           <input
             name="poste"
             value={form.poste}
@@ -117,14 +117,14 @@ export const CreateEmployee = ({ token }: Props) => {
 
         <input
           name="periode"
-          placeholder="Période de Debut"
+          placeholder="Start Period"
           className="border p-2 rounded"
           value={form.periode}
           onChange={handleChange}
         />
         <input
           name="periodeFin"
-          placeholder="Période de Fin"
+          placeholder="End Period"
           className="border p-2 rounded"
           value={form.periodeFin}
           onChange={handleChange}
@@ -140,7 +140,7 @@ export const CreateEmployee = ({ token }: Props) => {
 
         {/* Salaire */}
         <div>
-          <label className="block text-sm text-gray-600 mb-1">Salaire</label>
+          <label className="block text-sm text-gray-600 mb-1">Salary</label>
           <input
             name="salaire"
             type="number"
@@ -154,7 +154,7 @@ export const CreateEmployee = ({ token }: Props) => {
           type="submit"
           className="bg-green-600 hover:bg-green-700 transition text-white font-medium py-2 rounded-md"
         >
-          Créer l’employé
+          Create the employee
         </button>
 
         {error && <p className="text-red-600 text-sm text-center">{error}</p>}

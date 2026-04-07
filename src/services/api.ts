@@ -90,3 +90,48 @@ export const getEmployees = (token: string) => {
     token,
   });
 };
+
+export const updateEmployee = async (
+  token: string,
+  id: string,
+  data: {
+    nom?: string;
+    prenom?: string;
+    email?: string;
+    poste?: string;
+    salaire?: number;
+    periode?: string;
+    periodeFin?: string;
+    dateRecrutement?: string;
+  }
+) => {
+  const res = await fetch(`${API_URL}/employees/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.message || 'Erreur lors de la modification');
+  }
+
+  return res.json();
+};
+
+export const deleteEmployee = async (token: string, id: string) => {
+  const res = await fetch(`${API_URL}/employees/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.message || 'Erreur lors de la suppression');
+  }
+
+  return res.json();
+};

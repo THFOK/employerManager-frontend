@@ -72,10 +72,10 @@ export const PayrollActions = ({ employeeId, token, year, month }: Props) => {
         {loadingPdf ? (
           <>
             <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-            Téléchargement...
+            Download...
           </>
         ) : (
-          'Télécharger PDF'
+          'Download PDF'
         )}
       </button>
 
@@ -99,10 +99,10 @@ export const PayrollActions = ({ employeeId, token, year, month }: Props) => {
         {loadingMail ? (
           <>
             <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-            en cours d’envoi...
+            being sent...
           </>
         ) : (
-          'envoyer l’email'
+          'send the email'
         )}
       </button>
     </div>

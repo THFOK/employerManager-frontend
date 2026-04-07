@@ -89,12 +89,12 @@ export const CreateEmployer = ({ setToken }: Props) => {
       className="flex flex-col gap-3 w-80 mx-auto mt-20"
     >
       <h2 className="text-xl font-semibold text-center">
-        Création d’un employer
+        Creating an employer
       </h2>
 
       <input
         name="nom"
-        placeholder="Nom"
+        placeholder="Nom ou entreprise"
         className="border p-2 rounded"
         value={form.nom}
         onChange={handleChange}
@@ -129,11 +129,11 @@ export const CreateEmployer = ({ setToken }: Props) => {
         value={form.role}
         onChange={handleChange}
       >
-        <option value="">Sélectionner un rôle</option>
+        <option value="">Select a role</option>
         <option value="EMPLOYER">Employer</option>
       </select>
 
-      <button className="bg-green-600 text-white p-2 rounded">Créer</button>
+      <button className="bg-green-600 text-white p-2 rounded">Create</button>
 
       {error && <p className="text-red-500 text-sm">{error}</p>}
       {success && <p className="text-green-600 text-sm">{success}</p>}

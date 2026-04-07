@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getEmployees } from '../services/api';
+import { getEmployees, updateEmployee, deleteEmployee } from '../services/api';
 import { PayrollActions } from './PayRollAction';
 
 type Employee = {
@@ -19,34 +19,265 @@ type Props = {
   token: string;
 };
 
+// ── Modal suppression ─────────────────────────────────────────────────────────
+const DeleteModal = ({
+  employee,
+  onConfirm,
+  onCancel,
+  loading,
+}: {
+  employee: Employee;
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading: boolean;
+}) => (
+  <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md mx-4">
+      <h3 className="text-lg font-semibold mb-2">Supprimer l&#39;employé</h3>
+      <p className="text-gray-600 mb-6">
+        Voulez-vous vraiment supprimer{' '}
+        <span className="font-semibold text-gray-900">
+          {employee.prenom} {employee.nom}
+        </span>{' '}
+        ? Cette action est irréversible.
+      </p>
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={onCancel}
+          disabled={loading}
+          className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-300 transition disabled:opacity-50"
+        >
+          Annuler
+        </button>
+        <button
+          onClick={onConfirm}
+          disabled={loading}
+          className={`px-4 py-2 rounded bg-red-600 text-white flex items-center gap-2 transition ${
+            loading ? 'opacity-60 cursor-not-allowed' : 'hover:bg-red-700'
+          }`}
+        >
+          {loading ? (
+            <>
+              <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+              Suppression...
+            </>
+          ) : (
+            'Supprimer'
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+// ── Modal édition ─────────────────────────────────────────────────────────────
+const EditModal = ({
+  employee,
+  onSave,
+  onCancel,
+  loading,
+}: {
+  employee: Employee;
+  onSave: (data: Partial<Employee>) => void;
+  onCancel: () => void;
+  loading: boolean;
+}) => {
+  const [form, setForm] = useState({
+    nom: employee.nom,
+    prenom: employee.prenom,
+    email: employee.email,
+    poste: employee.poste,
+    salaire: employee.salaire,
+    dateRecrutement: employee.dateRecrutement?.slice(0, 10) ?? '',
+    periode: employee.periode?.slice(0, 10) ?? '',
+    periodeFin: employee.periodeFin?.slice(0, 10) ?? '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: name === 'salaire' ? Number(value) : value,
+    }));
+  };
+
+  return (
+    <div className="fixed inset-0 backdrop-blur-sm  flex items-center justify-center z-50 overflow-y-auto py-8">
+      <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg mx-4">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-lg font-semibold">Modifier l&#39;employé</h3>
+          <button
+            onClick={onCancel}
+            className="text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Nom
+            </label>
+            <input
+              name="nom"
+              value={form.nom}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Prénom
+            </label>
+            <input
+              name="prenom"
+              value={form.prenom}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email
+            </label>
+            <input
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Poste
+            </label>
+            <input
+              name="poste"
+              value={form.poste}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Salaire
+            </label>
+            <input
+              name="salaire"
+              type="number"
+              value={form.salaire}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Date recrutement
+            </label>
+            <input
+              name="dateRecrutement"
+              type="date"
+              value={form.dateRecrutement}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Début contrat
+            </label>
+            <input
+              name="periode"
+              type="date"
+              value={form.periode}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Fin contrat
+            </label>
+            <input
+              name="periodeFin"
+              type="date"
+              value={form.periodeFin}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button
+            onClick={onCancel}
+            disabled={loading}
+            className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-300 transition disabled:opacity-50"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={() => onSave(form)}
+            disabled={loading}
+            className={`px-4 py-2 rounded bg-blue-600 text-white flex items-center gap-2 transition ${
+              loading ? 'opacity-60 cursor-not-allowed' : 'hover:bg-blue-700'
+            }`}
+          >
+            {loading ? (
+              <>
+                <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                Enregistrement...
+              </>
+            ) : (
+              'Enregistrer'
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Composant principal ───────────────────────────────────────────────────────
 export const EmployeeList = ({ token }: Props) => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [months, setMonths] = useState<number[]>([]);
   const monthLabels = [
-    'Janvier',
-    'Février',
-    'Mars',
-    'Avril',
-    'Mai',
-    'Juin',
-    'Juillet',
-    'Août',
-    'Septembre',
-    'Octobre',
-    'Novembre',
-    'Décembre',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [loadingMail, setLoadingMail] = useState(false);
 
+  // ── États suppression ─────────────────────────────────────────────────────
+  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(
+    null
+  );
+  const [loadingDelete, setLoadingDelete] = useState(false);
+
+  // ── États édition ─────────────────────────────────────────────────────────
+  const [employeeToEdit, setEmployeeToEdit] = useState<Employee | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(false);
+
   const resetUI = () => {
     setMonths([]);
     setSelectedEmployees([]);
-    setMonths([]);
     setLoadingMail(false);
     setLoadingPdf(false);
   };
@@ -56,7 +287,6 @@ export const EmployeeList = ({ token }: Props) => {
       try {
         const data = await getEmployees(token);
         setEmployees(data);
-        console.log(data);
       } catch (err: any) {
         setError(err.message || 'Impossible de récupérer les employés.');
       } finally {
@@ -73,12 +303,51 @@ export const EmployeeList = ({ token }: Props) => {
     );
   };
 
+  // ── Supprimer ─────────────────────────────────────────────────────────────
+  const handleDeleteConfirm = async () => {
+    if (!employeeToDelete) return;
+
+    setLoadingDelete(true);
+    try {
+      await deleteEmployee(token, employeeToDelete.id);
+
+      setEmployees((prev) => prev.filter((e) => e.id !== employeeToDelete.id));
+      setSelectedEmployees((prev) =>
+        prev.filter((id) => id !== employeeToDelete.id)
+      );
+      setEmployeeToDelete(null);
+    } catch (error: any) {
+      alert(error.message || 'Erreur lors de la suppression');
+    } finally {
+      setLoadingDelete(false);
+    }
+  };
+
+  // ── Éditer ────────────────────────────────────────────────────────────────
+  const handleEditSave = async (data: Partial<Employee>) => {
+    if (!employeeToEdit) return;
+
+    setLoadingEdit(true);
+    try {
+      const updated = await updateEmployee(token, employeeToEdit.id, data);
+
+      setEmployees((prev) =>
+        prev.map((e) => (e.id === employeeToEdit.id ? { ...e, ...updated } : e))
+      );
+      setEmployeeToEdit(null);
+    } catch (error: any) {
+      alert(error.message || 'Erreur lors de la modification');
+    } finally {
+      setLoadingEdit(false);
+    }
+  };
+
+  // ── Envoyer emails ────────────────────────────────────────────────────────
   const handleSendMailsSelected = async () => {
     if (selectedEmployees.length === 0) {
       alert('Sélectionne au moins un employé');
       return;
     }
-
     if (months.length === 0) {
       alert('Sélectionne au moins un mois');
       return;
@@ -111,17 +380,17 @@ export const EmployeeList = ({ token }: Props) => {
       alert(data.message);
       resetUI();
     } catch (error: any) {
-      alert(error.message || 'Erreur lors de l’envoi des mails');
+      alert(error.message || "Erreur lors de l'envoi des mails");
     }
     setLoadingMail(false);
   };
 
+  // ── Télécharger PDFs ──────────────────────────────────────────────────────
   const handleDownloadSelected = async () => {
     if (selectedEmployees.length === 0) {
       alert('Sélectionne au moins un employé');
       return;
     }
-
     if (months.length === 0) {
       alert('Sélectionne au moins un mois');
       return;
@@ -145,21 +414,15 @@ export const EmployeeList = ({ token }: Props) => {
         }
       );
 
-      if (!res.ok) {
-        throw new Error('Erreur lors du téléchargement');
-      }
+      if (!res.ok) throw new Error('Erreur lors du téléchargement');
 
       const blob = await res.blob();
-
       const url = window.URL.createObjectURL(blob);
-
       const a = document.createElement('a');
       a.href = url;
       a.download = 'fiches-paie.zip';
-
       document.body.appendChild(a);
       a.click();
-
       a.remove();
       window.URL.revokeObjectURL(url);
       resetUI();
@@ -169,12 +432,33 @@ export const EmployeeList = ({ token }: Props) => {
     setLoadingPdf(false);
   };
 
-  if (loading) return <p>Chargement...</p>;
+  if (loading) return <p>Loading...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
 
   return (
-    <div className="p-10">
-      <h2 className="text-xl font-semibold mb-4">Liste des employés</h2>
+    <div className="p-6 w-full max-w-full overflow-hidden">
+      {/* ── Modals ─────────────────────────────────────────────────────────── */}
+      {employeeToDelete && (
+        <DeleteModal
+          employee={employeeToDelete}
+          onConfirm={handleDeleteConfirm}
+          onCancel={() => setEmployeeToDelete(null)}
+          loading={loadingDelete}
+        />
+      )}
+      {employeeToEdit && (
+        <EditModal
+          employee={employeeToEdit}
+          onSave={handleEditSave}
+          onCancel={() => setEmployeeToEdit(null)}
+          loading={loadingEdit}
+        />
+      )}
+
+      {/* ── Titre ──────────────────────────────────────────────────────────── */}
+      <h2 className="text-xl font-semibold mb-4">List of employees</h2>
+
+      {/* ── Sélecteur année + mois ─────────────────────────────────────────── */}
       <div className="flex gap-4 mb-4 items-center">
         <select
           value={year}
@@ -192,7 +476,6 @@ export const EmployeeList = ({ token }: Props) => {
           {monthLabels.map((label, index) => {
             const month = index + 1;
             const selected = months.includes(month);
-
             return (
               <button
                 key={month}
@@ -214,73 +497,57 @@ export const EmployeeList = ({ token }: Props) => {
         </div>
       </div>
 
+      {/* ── Boutons actions groupées ───────────────────────────────────────── */}
       <div className="flex justify-end gap-3 m-2">
         <button
           onClick={handleDownloadSelected}
           disabled={loadingPdf}
-          className={`
-    bg-blue-600
-    text-white
-    px-4
-    py-2
-    rounded
-    flex
-    items-center
-    justify-center
-    gap-2
-    transition
-    ${loadingPdf ? 'opacity-60 cursor-not-allowed' : 'hover:bg-blue-700'}
-  `}
+          className={`bg-blue-600 text-white px-4 py-2 rounded flex items-center justify-center gap-2 transition ${
+            loadingPdf ? 'opacity-60 cursor-not-allowed' : 'hover:bg-blue-700'
+          }`}
         >
           {loadingPdf ? (
             <>
-              <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-              Téléchargement...
+              <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+              Download...
             </>
           ) : (
-            'Télécharger les PDFs'
+            'Download PDFs'
           )}
         </button>
 
         <button
           onClick={handleSendMailsSelected}
           disabled={loadingMail}
-          className={`
-    bg-green-600
-    text-white
-    px-4
-    py-2
-    rounded
-    flex
-    items-center
-    justify-center
-    gap-2
-    transition
-    ${loadingMail ? 'opacity-60 cursor-not-allowed' : 'hover:bg-green-700'}
-  `}
+          className={`bg-green-600 text-white px-4 py-2 rounded flex items-center justify-center gap-2 transition ${
+            loadingMail ? 'opacity-60 cursor-not-allowed' : 'hover:bg-green-700'
+          }`}
         >
           {loadingMail ? (
             <>
-              <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-              en cours d’envoi...
+              <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+              being sent...
             </>
           ) : (
-            'envoyer les ’emails'
+            'send the emails'
           )}
         </button>
       </div>
 
+      {/* ── Tableau ─────────────────────────────────────────────────────────── */}
       <table className="w-full border-collapse border">
         <thead>
           <tr className="bg-gray-100">
-            <th className="border p-2">Nom</th>
-            <th className="border p-2">Prénom</th>
+            <th className="border p-2">Name</th>
+            <th className="border p-2">First Name</th>
             <th className="border p-2">Email</th>
-            <th className="border p-2">Poste</th>
-            <th className="border p-2">date de recrutement</th>
-            <th className="border p-2">Salaire</th>
+            <th className="border p-2">Job</th>
+            <th className="border p-2">date of recruitment</th>
+            <th className="border p-2">Salary</th>
             <th className="border p-2">Actions</th>
-            <th className="border p-2">Sélection</th>
+            <th className="border p-2">Edit</th>
+            <th className="border p-2">Delete</th>
+            <th className="border p-2">Selection</th>
           </tr>
         </thead>
         <tbody>
@@ -292,6 +559,8 @@ export const EmployeeList = ({ token }: Props) => {
               <td className="border p-2">{emp.poste}</td>
               <td className="border p-2">{emp.dateRecrutement}</td>
               <td className="border p-2">{emp.salaire}</td>
+
+              {/* Actions paie — inchangé */}
               <td className="border p-2">
                 <PayrollActions
                   token={token}
@@ -300,6 +569,28 @@ export const EmployeeList = ({ token }: Props) => {
                   month={months[0] ?? new Date().getMonth() + 1}
                 />
               </td>
+
+              {/* Bouton édition */}
+              <td className="border p-2 text-center">
+                <button
+                  onClick={() => setEmployeeToEdit(emp)}
+                  className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition text-sm"
+                >
+                  Edit
+                </button>
+              </td>
+
+              {/* Bouton suppression */}
+              <td className="border p-2 text-center">
+                <button
+                  onClick={() => setEmployeeToDelete(emp)}
+                  className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition text-sm"
+                >
+                  Delete
+                </button>
+              </td>
+
+              {/* Checkbox sélection — inchangé */}
               <td className="border p-2 text-center">
                 <input
                   type="checkbox"

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { login } from '../services/api';
 
 type LoginResponse = {
@@ -68,7 +68,7 @@ export const Login = ({ onLogin }: Props) => {
 
       <input
         type="password"
-        placeholder="Mot de passe"
+        placeholder="password"
         className="border p-2 rounded"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -83,8 +83,18 @@ export const Login = ({ onLogin }: Props) => {
           loading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600'
         }`}
       >
-        {loading ? 'Connexion...' : 'Se connecter'}
+        {loading ? 'Connexion...' : 'Log in'}
       </button>
+
+      <p className="text-sm text-center text-gray-500">
+        No account yet ?{' '}
+        <Link
+          to="/employers/create"
+          className="text-blue-600 font-medium hover:underline"
+        >
+          Create an employer account
+        </Link>
+      </p>
     </form>
   );
 };
